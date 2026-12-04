@@ -1,4 +1,4 @@
-# Thesis ablation: sampling strategy (Table tab:sampler_combined).
+# Ablation: sampling strategy.
 # 8 strategies × 7 seeds = 56 runs, GCN backbone @ 700 genes (set by
 # config_final.yml).
 #
@@ -7,7 +7,7 @@
 # which yields group_from_name = T3_<strategy> and seed_from_name = <NNNN>.
 # This is what analize_metrics.py expects to run Friedman + Wilcoxon-Holm.
 #
-# Strategies (from the thesis):
+# Strategies:
 #   T3_random            sampler_strategy = random
 #   T3_alpha_1           sampler_mode = alpha, sampler_alpha = 1
 #   T3_alpha_2           sampler_mode = alpha, sampler_alpha = 2
@@ -16,7 +16,7 @@
 #   T3_gamma_095         sampler_mode = nulite, sampler_gamma = 0.95
 #   T3_gamma_098         sampler_mode = nulite, sampler_gamma = 0.98
 #   T3_gamma_099         sampler_mode = nulite, sampler_gamma = 0.99
-# Seeds: 2020 .. 2026 (7 seeds, as in the thesis).
+# Seeds: 2020 .. 2026 (7 seeds).
 
 experiments:
 # ---------------- T3_random (7 seeds) ----------------

@@ -1,4 +1,4 @@
-# Thesis Table: model comparison (MOGNN-TF vs Li24 vs MoGCN).
+# Model comparison (MOGNN-TF vs Li24 vs MoGCN).
 # 5 models × 11 seeds = 55 runs.
 # MOGNN-TF is run from this repo. Li24 and MoGCN must be run from
 # benchmark/ on the SAME seeds (see benchmark/README.md).

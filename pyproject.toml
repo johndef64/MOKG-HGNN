@@ -4,13 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mokg-hgnn"
-version = "1.0.0"
+version = "1.1.0"
 description = "MOKG-HGNN: Multi-scale heterogeneous GNN over a biomedical knowledge graph for pan-cancer molecular subtype prediction"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Giuseppe Laterza" },
+    { name = "Giovanni Maria De Filippis" },
+    { name = "Antonio Maria Rinaldi" },
+    { name = "Cristian Tommasino" },
 ]
 keywords = ["bioinformatics", "graph-neural-networks", "multi-omics", "tcga", "cancer-subtype"]
 classifiers = [

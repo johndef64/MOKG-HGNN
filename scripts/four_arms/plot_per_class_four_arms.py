@@ -8,10 +8,14 @@ Same panel and the same five splits for all arms.
 
 Reads results/four_arms/tables/per_class_four_arms.csv only for the order check; the values
 come from the runs (per_class_four_arms.py logic). Writes
-results/four_arms/figures/fig_per_class_four_arms.{pdf,png}; with --labels thesis, neutral model
-names (multi-scale / molecular scale) in fig_per_class_four_arms_thesis.{pdf,png}.
+results/four_arms/figures/fig_per_class_four_arms.{pdf,png}; with --labels neutral, neutral model
+names (multi-scale / molecular scale) in fig_per_class_four_arms_neutral.{pdf,png}.
 
-  python scripts/four_arms/plot_per_class_four_arms.py [--labels thesis]
+  python scripts/four_arms/plot_per_class_four_arms.py [--labels neutral] [--label-file labels.csv]
+
+--label-file: CSV with columns iCluster,label (e.g. C17,BRCA) that replaces the subtype labels of the
+iCluster mapping file. scripts/four_arms/subtype_labels.csv names each class by its dominant TCGA
+project in the working cohort.
 """
 
 import argparse
@@ -30,12 +34,17 @@ ns_pc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ns_pc)
 
 ORANGE = "#D9822B"
-TRANSVERSAL = {"C10", "C17", "C20", "C25"}    # transversal / pan-squamous, as in v2
+# transversal (C20, stromal/immune across many tumour types) and pan-squamous (C10, C25, C27, the
+# TP53 block of the explanations); C17 is not transversal (mostly BRCA in this cohort)
+TRANSVERSAL = {"C10", "C20", "C25", "C27"}
 MAPPING = core.REPO / "data" / "omics" / "TCGA_iCluster_C1-C28_mapping.csv"
 LEVEL = 700
 
 
-def labels():
+def labels(label_file=None):
+    if label_file:
+        with open(label_file, newline="", encoding="utf-8") as fh:
+            return {r["iCluster"]: f"{r['iCluster']} · {r['label']}" for r in csv.DictReader(fh)}
     out = {}
     with open(MAPPING, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -48,8 +57,10 @@ def labels():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--labels", choices=("paper", "thesis"), default="paper")
-    MODE["labels"] = ap.parse_args().labels
+    ap.add_argument("--labels", choices=("paper", "neutral"), default="paper")
+    ap.add_argument("--label-file", default=None)
+    args = ap.parse_args()
+    MODE["labels"] = args.labels
     names, seeds, per_old, support = ns_pc.load(LEVEL)
     kg, mol, mol_s = per_old["MS"], per_old["NS"], per_old["WS"]
     runs = core.read_runs("kg_s")
@@ -66,7 +77,7 @@ def main():
         ds = [a - b for a, b in zip(kg_s[n], mol_s[n])]
         rows.append((n, d0, sum(ds) / k, min(ds), max(ds)))
     rows.sort(key=lambda r: r[2])
-    lab = labels()
+    lab = labels(args.label_file)
 
     fig, ax = plt.subplots(figsize=(3.5, 5.6))
     ax.axvline(0, color="0.35", lw=0.8, zorder=1)
@@ -93,7 +104,7 @@ def main():
     ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.32, -0.07), frameon=False, fontsize=6.3,
               handlelength=1.6)
     core.FIGURES.mkdir(parents=True, exist_ok=True)
-    name = "fig_per_class_four_arms" + ("_thesis" if MODE["labels"] == "thesis" else "")
+    name = "fig_per_class_four_arms" + ("_neutral" if MODE["labels"] == "neutral" else "")
     for ext, kw in (("pdf", {}), ("png", {"dpi": 300})):
         fig.savefig(core.FIGURES / f"{name}.{ext}", bbox_inches="tight", **kw)
     plt.close(fig)

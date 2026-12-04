@@ -25,8 +25,8 @@ rather than over molecular features alone.
 - **Unified variance-based feature selection** over gene/TF/miRNA, computed on the
   training fold only.
 - **Optuna tuning** (one study per backbone) and **multi-seed evaluation**.
-- **Experiment drivers**: ablation, feature-collapse, per-class aggregation and
-  GNNExplainer-based attribution.
+- **Experiment drivers**: ablation, feature-collapse, per-class aggregation,
+  GNNExplainer-based attribution and the paired factorial study (graph x shallow branch).
 - **Vendored baselines** under `benchmark/`, so comparisons run from a single checkout.
 
 ## Requirements
@@ -186,6 +186,40 @@ Writes `top_pathway_by_subtype.csv` and `top_GO_term_by_subtype.csv` with real R
 and GO identifiers, plus subtype × mechanism heatmaps. Human-readable names are resolved
 from the source knowledge graph; regenerate the lookup tables with
 `python scripts/kg_hgnn/extract_pkt_names.py`.
+
+### Paired factorial study (graph x shallow branch)
+
+Added in v1.1.0. Six arms on the same feature-scarcity panels (7 gene levels x 5 frozen
+splits): the molecular model with and without its shallow feature branch (MOL+S, MOL), the
+multi-scale model with and without it (KG, KG+S), and the shallow branch alone under each
+training recipe (SH-tf, SH-kg), the feature-only references. The model package is not
+modified: the new arms reuse it by import.
+
+```bash
+# arm without the shallow branch (MOL); details in scripts/no_shallow/README.md
+python scripts/no_shallow/sanity_check.py --repeats 2 --num-workers 0
+python scripts/no_shallow/run_no_shallow.py --num-workers 0
+python scripts/no_shallow/compare.py
+python scripts/no_shallow/graph_topology.py
+
+# arms KG+S, SH-kg, SH-tf, then the six-arm analysis
+python scripts/four_arms/sanity_check.py --repro 1    # gate for the runs
+python scripts/four_arms/run_four_arms.py
+python scripts/four_arms/compare.py
+python scripts/four_arms/per_class_four_arms.py
+python scripts/four_arms/plot_four_arms.py
+python scripts/four_arms/plot_per_class_four_arms.py --labels neutral \
+    --label-file scripts/four_arms/subtype_labels.csv
+```
+
+Slurm launchers for a GPU cluster are in `scripts/slurm/`. The scripts write their tables
+and figures under `results/no_shallow/` and `results/four_arms/`.
+
+## Versions
+
+- **v1.0.0** ([10.5281/zenodo.22047821](https://doi.org/10.5281/zenodo.22047821)): code and
+  supplementary material (`supplementary/`) of the submitted manuscript.
+- **v1.1.0**: adds the paired factorial study. Model code unchanged.
 
 ## Repository layout
 

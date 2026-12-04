@@ -79,7 +79,7 @@ datasets/data/
 datasets/refseq2gene_mappings.tsv
 
 
-# Local-only directories (thesis sources, scratch tests)
+# Local-only directories (manuscript sources, scratch tests)
 docs/
 docs*/
 Tests/

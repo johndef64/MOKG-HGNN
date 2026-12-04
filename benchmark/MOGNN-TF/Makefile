@@ -73,7 +73,7 @@ data-wrap:
 # --------------------------------------------------------------------
 # Single-run training
 # --------------------------------------------------------------------
-# `train`       : starting baseline (configs/config.yml, Laterza's pre-Optuna setup)
+# `train`       : starting baseline (configs/config.yml, pre-Optuna setup)
 # `train-final` : paper final configuration (configs/config_final.yml, trial 18 + TF)
 train:
 	$(PY) scripts/train.py --config configs/config.yml

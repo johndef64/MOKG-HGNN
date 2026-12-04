@@ -7,11 +7,11 @@
                            (b-d) with the materiality band +-0.02 fixed before the runs
   fig_decomposition_700    features only / graph only / graph + shallow, per architecture
 
-Writes results/four_arms/figures/*.{pdf,png}. With --labels thesis the same figures are written
-with neutral model names (multi-scale / molecular scale, SH-mol) as *_thesis.{pdf,png}; the paper
+Writes results/four_arms/figures/*.{pdf,png}. With --labels neutral the same figures are written
+with neutral model names (multi-scale / molecular scale, SH-mol) as *_neutral.{pdf,png}; the paper
 figures are left untouched.
 
-  python scripts/four_arms/plot_four_arms.py [--labels thesis]
+  python scripts/four_arms/plot_four_arms.py [--labels neutral]
 """
 
 import argparse
@@ -41,14 +41,14 @@ LAB = {"mol_s": "MOL+S: MOGNN-TF with shallow branch", "mol": "MOL: MOGNN-TF, gr
        "sh_kg": "SH-kg: shallow branch only, MOKG-HGNN recipe"}
 plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False})
 
-# neutral names for the thesis (--labels thesis); the paper keeps the model names
-THESIS = (("SH-tf", "SH-mol"), ("MOKG-HGNN", "multi-scale"), ("MOGNN-TF", "molecular scale"))
+# neutral model names (--labels neutral); the paper keeps the model names
+NEUTRAL = (("SH-tf", "SH-mol"), ("MOKG-HGNN", "multi-scale"), ("MOGNN-TF", "molecular scale"))
 MODE = {"labels": "paper"}
 
 
 def T(text):
-    if MODE["labels"] == "thesis":
-        for a, b in THESIS:
+    if MODE["labels"] == "neutral":
+        for a, b in NEUTRAL:
             text = text.replace(a, b)
     return text
 
@@ -85,8 +85,8 @@ def _series_band(ax, series, weights, label, **sty):
 
 def _save(fig, name):
     core.FIGURES.mkdir(parents=True, exist_ok=True)
-    if MODE["labels"] == "thesis":
-        name += "_thesis"
+    if MODE["labels"] == "neutral":
+        name += "_neutral"
     for ext in ("pdf", "png"):
         fig.savefig(core.FIGURES / f"{name}.{ext}", dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -178,7 +178,7 @@ def decomposition(series):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--labels", choices=("paper", "thesis"), default="paper")
+    ap.add_argument("--labels", choices=("paper", "neutral"), default="paper")
     MODE["labels"] = ap.parse_args().labels
     series = core.load_f1_series()
     composite(series)

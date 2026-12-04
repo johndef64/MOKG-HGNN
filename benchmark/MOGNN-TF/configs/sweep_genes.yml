@@ -1,4 +1,4 @@
-# Thesis ablation: gene count (300 / 500 / 700 / 1000) × {gcn_tf, gat_tf} × 11 seeds.
+# Ablation: gene count (300 / 500 / 700 / 1000) × {gcn_tf, gat_tf} × 11 seeds.
 # Cartesian product = 4 × 2 × 11 = 88 runs.
 name: ablation_genes
 fixed_overrides: {}

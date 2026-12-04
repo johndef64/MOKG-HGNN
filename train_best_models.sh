@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Train the FINAL models (post tuning + ablation) — no make, no sudo.
 # Two variants of the same tuned hetero_sage model, multi-seed for the final
-# thesis numbers (mean ± s.d. + paired comparison):
+# reported numbers (mean ± s.d. + paired comparison):
 #
 #   full       complete multi-scale graph: gene + pathway + GO + disease
 #              (rich / interpretable version)          -> best_model_config.yml

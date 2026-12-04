@@ -273,7 +273,7 @@ def main():
 
 ## Scopo e motivazione
 
-Nell'esperimento appaiato di scarsità di feature (tesi Sez. 4.5.3) il modello molecolare
+Nell'esperimento appaiato di scarsità di feature il modello molecolare
 MOGNN-TF ha due rami: il grafo produce theta1 e un MLP shallow, che non vede il grafo, produce
 theta2; il classificatore legge theta1 concatenato a theta2. Il multi-scala non ha una via
 analoga. Per attribuire la differenza al grafo (e alla sua profondità semantica) e non alla

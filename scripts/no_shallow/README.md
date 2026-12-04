@@ -1,7 +1,7 @@
 # Confronto appaiato senza ramo shallow nel modello molecolare
 
 Esperimento aggiuntivo (ticket del 2026-10-10). Rimuove il ramo shallow MLP (theta2) dal solo
-modello molecolare MOGNN-TF nell'esperimento appaiato di scarsità di feature (tesi Sez. 4.5.3)
+modello molecolare MOGNN-TF nell'esperimento appaiato di scarsità di feature
 e lo confronta con le serie già ottenute, che si leggono soltanto:
 
 - **MS**: multi-scala MOKG-HGNN (HeteroSAGE), 7 livelli x 5 split;

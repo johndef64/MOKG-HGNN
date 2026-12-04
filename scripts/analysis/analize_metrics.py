@@ -173,7 +173,7 @@ t3 = df[df["group_from_name"].astype(str).str.startswith("T3_")].copy()
 BASE = "T3_random"
 
 # If no T3_* runs are present in the current results set, skip the
-# Wilcoxon-vs-random analysis entirely (it was specific to Laterza's
+# Wilcoxon-vs-random analysis entirely (it was specific to the
 # original sampler ablation). Avoids crashing on smoke/full runs that
 # don't use the T3_ naming convention.
 _skip_t3_block = t3.empty or BASE not in t3["group_from_name"].unique()

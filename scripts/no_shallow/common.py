@@ -2,7 +2,7 @@
 
 New code only: every function here REUSES the existing pipeline by import and never
 modifies an existing file. The protocol is the one of scripts/collapse_mognntf.py
-(paired feature-scarcity experiment, Sec. 4.5.3 of the thesis):
+(paired feature-scarcity experiment):
 
   * panel per (level, split): unified train-only variance FS (top 200 TF, 100 miRNA
     requested) + miRNA/TF that survive in the MOKG-HGNN graph, via the SAME function

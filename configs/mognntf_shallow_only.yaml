@@ -9,10 +9,10 @@
 # Panel, split seed, model seed and results_dir are set at runtime, as in
 # scripts/collapse_mognntf.py.
 #
-# MOGNN-TF — FINAL configuration (thesis, trial 18 of the Optuna study + TF layer).
-# This file is the result of the hyperparameter search documented in the
-# thesis (§ "Hyperparameter tuning"). For the *starting* baseline used by
-# Laterza before tuning, see configs/config.yml.
+# MOGNN-TF: FINAL configuration (trial 18 of the Optuna study + TF layer).
+# This file is the result of the Optuna hyperparameter search.
+# For the *starting* baseline used
+# before tuning, see configs/config.yml.
 #
 # Differences vs configs/config.yml:
 #   - model.name              : gat_tf  -> gcn_tf      (GCN was the best backbone)
@@ -73,7 +73,7 @@ data:
   feature_selection_method: variance
   normalization: min-max
 model:
-  name: "gcn_tf"           # final backbone (GCN > GAT in the thesis comparison)
+  name: "gcn_tf"           # final backbone (GCN > GAT in the backbone comparison)
   parallel: true
   poolsize: 16
   poolrate: 0.8

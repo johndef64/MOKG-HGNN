@@ -3,7 +3,7 @@
 Runs GNNExplainer (edge masks) on a sample of test patients, aggregates the
 importance of each pathway / GO_term node PER SUBTYPE, and writes tables mapping
 subtype -> top biological mechanisms (with their real Reactome / GO ids). This is
-the thesis selling point: mechanism-level attribution a gene-only model cannot give.
+the point of the model: mechanism-level attribution a gene-only model cannot give.
 
 Why edge masks (not node masks): pathway / GO_term nodes are FEATURELESS (learned
 embeddings, no per-patient x), so node-feature masks ignore them. Edge masks score

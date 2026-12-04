@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Feature-collapse experiment (thesis P1): "does the graph save performance?"
+# Feature-collapse experiment: "does the graph save performance?"
 # Runs BOTH models across a decreasing gene grid and collects the results, so the
 # degradation slope of the heterogeneous model (MOKG-HGNN) can be compared to the
 # homogeneous baseline (MOGNN-TF). Results under results/feature_collapse/.

@@ -1,0 +1,28 @@
+iCluster,label
+C1,STAD
+C2,BRCA (ERBB2 amp)
+C3,mixed (mesenchymal/immune)
+C4,COAD/READ
+C5,PCPG
+C6,OV
+C7,mixed (chr9 del)
+C8,UCEC
+C9,ACC/KICH (hypodiploid)
+C10,mixed squamous (9p del)
+C11,LGG (IDH1 mut)
+C12,THCA
+C13,mixed (chr8 del)
+C14,LUAD
+C15,SKCM/UVM
+C16,PRAD
+C17,BRCA
+C18,mixed GI (MSI)
+C19,BRCA (luminal)
+C20,mixed (stromal/immune)
+C21,DLBC
+C22,TGCT
+C23,LGG (IDH wt)
+C25,mixed squamous (chr11 amp)
+C26,LIHC
+C27,mixed squamous (HPV)
+C28,KIRC/KIRP

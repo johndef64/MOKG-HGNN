@@ -61,7 +61,7 @@ def main():
                     help="Path to a sweep YAML (with 'experiments:' and/or 'grid:' top-level keys)")
     ap.add_argument("--config", default="configs/config_final.yml",
                     help="Base config to apply the sweep overrides on top of "
-                         "(default: configs/config_final.yml = thesis final setup)")
+                         "(default: configs/config_final.yml = final configuration)")
     args = ap.parse_args()
 
     base_config_path = args.config

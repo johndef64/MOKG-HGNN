@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run one of the three thesis experiments on the FINAL trained model — no make, no sudo.
+# Run one of the three experiments on the FINAL trained model — no make, no sudo.
 #
 # ┌── QUICK REFERENCE ────────────────────────────────────────────────────────┐
 # │  bash experiments.sh per_class            # per-subtype metrics (fast)      │

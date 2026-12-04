@@ -345,7 +345,7 @@ class ExperimentRunner():
         
         # ====================== Normalizzazione per tutti i dati (gene expression, CNV, miRNA):
         # fit solo sul training set, applicata anche a validation/test (no leakage).
-        # Default = min-max, come riportato nella tesi.
+        # Default = min-max.
         normalization = self.config['data'].get('normalization', 'min-max')
         if normalization == 'min-max':
             from sklearn.preprocessing import MinMaxScaler as _Scaler

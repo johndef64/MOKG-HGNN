@@ -1,19 +1,54 @@
 cff-version: 1.2.0
 title: "MOKG-HGNN: code and supplementary material"
-message: "If you use this software, please cite it using the metadata from this file."
+message: "If you use this software, please cite it as below."
 type: software
-version: 1.0.0
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/johndef64/MOKG-HGNN"
 abstract: >-
-  MOKG-HGNN is a multi-scale heterogeneous graph neural network for pan-cancer
-  molecular subtyping. Each tumour is represented as a heterogeneous graph in
-  which gene, miRNA and transcription-factor nodes carrying the TCGA Pan-Cancer
-  omics are linked upward to pathway, Gene Ontology and disease nodes taken from
-  the PheKnowLator biomedical knowledge graph, so that message passing traverses
-  several levels of biological organisation rather than the molecular layer
-  alone. Subtyping is cast as graph classification over the 27-class integrated
-  iCluster taxonomy.
+  Code and supplementary material of MOKG-HGNN. Version 1.1.0 adds to version
+  1.0.0 the paired factorial study (knowledge graph
+  versus molecular graph, with and without the shallow feature branch, and the
+  feature-only references), in scripts/no_shallow/ and scripts/four_arms/. The
+  model code and the supplementary material of version 1.0.0 are unchanged.
+
+
+  Version 1.0.0 (DOI 10.5281/zenodo.22047821) is the code accompanying the
+  manuscript submitted to the IEEE Journal of Biomedical and Health Informatics,
+  special issue on Knowledge Graphs and Multimodal Data Fusion in Biomedical
+  Informatics: "MOKG-HGNN: A Multi-Scale Heterogeneous Graph Neural Network
+  Integrating a Biomedical Knowledge Graph for Pan-Cancer Subtype
+  Classification".
+
+
+  MOKG-HGNN represents each tumour as a heterogeneous graph in which gene, miRNA
+  and transcription-factor nodes carrying the TCGA Pan-Cancer omics are linked
+  upward to pathway, Gene Ontology and disease nodes taken from the PheKnowLator
+  knowledge graph (OWL-NETS). Subtyping is cast as graph classification over the
+  27-class integrated iCluster taxonomy of Hoadley et al. (2018), so that message
+  passing traverses several levels of biological organisation rather than the
+  molecular layer alone. Three interchangeable heterogeneous backbones (RGCN,
+  HeteroSAGE, HGT) share a type-specific encoder and a multi-scale readout, and
+  each is tuned independently.
+
+
+  Supplementary Tables S1 to S3 and Supplementary Figure S1, as referenced by the
+  submitted manuscript, are provided in supplementary/, together with a
+  machine-readable CSV for every table. The repository contains the model package, command-line
+  entry points for training, hyperparameter search, per-class aggregation and
+  mechanism-level attribution, the tuned configuration for each backbone, and the
+  vendored baselines used in the comparison. The molecular layer is built from
+  BioGRID, miRDB and TFLink; the semantic layer comes from a PheKnowLator
+  property-graph release; omics and labels are the public TCGA Pan-Cancer
+  matrices from the UCSC Xena hub. Feature selection is computed on the training
+  fold only, and for multi-seed runs the selection and the graph template are
+  rebuilt per split, so that no test sample influences the graph a model is
+  trained on. See README.md for the full protocol.
+
+
+  The baselines under benchmark/ are redistributed unmodified under their own
+  licenses; copyright remains with their original authors. MIT licensed, except
+  where third-party licenses apply.
 authors:
   - family-names: "De Filippis"
     given-names: "Giovanni Maria"

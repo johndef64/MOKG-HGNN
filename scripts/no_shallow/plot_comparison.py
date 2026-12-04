@@ -1,6 +1,6 @@
 """Comparison figures for the no-shallow matched experiment (ticket §6).
 
-Each figure is saved as vector PDF (thesis) and 300-dpi PNG (slides) in results/figures/.
+Each figure is saved as vector PDF and 300-dpi PNG in results/figures/.
 Common style: multi-scale teal, solid, circles; molecular with shallow grey, dashed (the
 published reference series); molecular without shallow near-black, solid, squares.
 x = requested panel size, log scale, inverted (fewer genes to the right), ticks on the 7

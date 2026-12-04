@@ -1,7 +1,7 @@
-# Thesis ablation: TF prior-knowledge integration.
+# Ablation: TF prior-knowledge integration.
 # 4 graph configurations × {gcn_tf, gat_tf} × 16 seeds = 128 runs.
 #
-# Configurations (matching Table "results-tf-std" in the thesis):
+# Configurations:
 #   - gene only            : tf_gene=F, tf_tf=F, tf_mirna=F, mirna_*=F, num_tf=0
 #   - gene + miRNA         : tf_gene=F, tf_tf=F, tf_mirna=F, mirna_*=T, num_tf=0
 #   - gene + TF            : tf_gene=T, tf_tf=T, tf_mirna=F, mirna_*=F, num_tf=200
