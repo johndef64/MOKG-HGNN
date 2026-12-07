@@ -94,11 +94,17 @@ EXP_NAME="$(echo "$_cfg_info" | sed -n 2p)"
 cat > "$FINDRUN" <<'PY'
 import glob, json, os, sys, yaml
 results_dir, exp, run_cfg = sys.argv[1:4]
-want = json.loads(json.dumps(yaml.safe_load(open(run_cfg)), default=str))
+def key(c):
+    # data.hetero_dir is left out: in new runs it is the folder of template_path, which is
+    # compared; runs of v1.1.0 and earlier recorded the shared data/prior_knowledge/hetero.
+    c = json.loads(json.dumps(c, default=str))
+    c.get("data", {}).pop("hetero_dir", None)
+    return c
+want = key(yaml.safe_load(open(run_cfg)))
 for d in sorted(glob.glob(os.path.join(results_dir, exp, "*", "")), reverse=True):
     try:
         done = os.path.exists(os.path.join(d, "confusion_matrix.csv"))
-        if done and json.load(open(os.path.join(d, "config.json"))) == want:
+        if done and key(json.load(open(os.path.join(d, "config.json")))) == want:
             print(d)
             break
     except (OSError, ValueError):

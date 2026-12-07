@@ -66,7 +66,7 @@ Each run writes `results/<experiment>/<timestamp>/` with `model_best.pt`, `run.l
 ### Multi-seed evaluation
 
 ```bash
-BACKBONE=hetero_sage bash train_and_eval.sh --runs 5
+CONFIG=configs/config_kg_hgnn_sage.yml bash train_and_eval.sh --runs 5
 ```
 
 Runs N independent splits (seeds 42, 43, …), rebuilding feature selection and template
@@ -76,13 +76,15 @@ model-initialisation seed held fixed. Prints mean ± s.d. of every metric.
 ### Choosing the backbone
 
 ```bash
-BACKBONE=hetero_sage  bash train_and_eval.sh   # SAGEConv per relation
-BACKBONE=rgcn         bash train_and_eval.sh   # one weight per relation
-BACKBONE=hgt          bash train_and_eval.sh   # attention per meta-relation
+CONFIG=configs/config_kg_hgnn_sage.yml bash train_and_eval.sh   # hetero_sage: SAGEConv per relation
+CONFIG=configs/config_kg_hgnn_rgcn.yml bash train_and_eval.sh   # rgcn: one weight per relation
+CONFIG=configs/config_kg_hgnn_hgt.yml  bash train_and_eval.sh   # hgt: attention per meta-relation
 ```
 
-Results go to separate folders (`results/kg_hgnn_<backbone>/`). Each backbone has its own
-tuned configuration in `configs/config_kg_hgnn_<backbone>.yml`, since their optima differ.
+Each backbone has its own tuned configuration, since their optima differ; results go to
+`results/kg_hgnn_hetero_sage/`, `results/kg_hgnn_rgcn/` and `results/kg_hgnn_hgt/`.
+`BACKBONE=...` overrides only the backbone of a config and keeps its other hyperparameters
+(the default `configs/config_kg_hgnn.yml` is tuned for hgt).
 
 ### Metapaths
 
@@ -90,7 +92,7 @@ Co-target metapaths (two miRNAs or two TFs sharing a target gene) are **off by d
 and are decided at graph-construction time, not at runtime:
 
 ```bash
-METAPATH=--metapath BACKBONE=hetero_sage bash train_and_eval.sh
+METAPATH=--metapath CONFIG=configs/config_kg_hgnn_sage.yml bash train_and_eval.sh
 ```
 
 > **One folder per graph.** `train_and_eval.sh` builds each graph (template plus its
@@ -104,7 +106,8 @@ METAPATH=--metapath BACKBONE=hetero_sage bash train_and_eval.sh
 > trained on: `python scripts/kg_hgnn/which_graph.py`.
 
 Other knobs (environment variables): `TOP_GENES` (default 700), `TOP_TF` (200),
-`TOP_MIRNA` (100), `SEED`, `GO_MIN_SUPPORT` (3), `CONFIG`.
+`TOP_MIRNA` (100), `START_SEED` (first split seed, 42), `MODEL_SEED` (2025),
+`GO_MIN_SUPPORT` (3), `CONFIG`.
 
 > **Note.** The number of molecular nodes is fixed when the **template is built**
 > (`--top-genes` in `make_graph.sh`), not at runtime. Requested is not the same as
@@ -144,6 +147,11 @@ bash train_best_models.sh                    # both variants
 VARIANTS="full" bash train_best_models.sh    # only the one used by per_class / explain
 RESUME=1 bash train_best_models.sh           # after an interruption: skip finished seeds
 ```
+
+`--resume` / `RESUME=1` recognise a finished run by its configuration, template included.
+Runs made with the launchers of v1.1.0 or earlier used a shared template path, so they are
+not recognised (the feature-collapse runs are): on a machine that already holds such runs,
+re-launching adds new runs next to them, without deleting any.
 
 ### Ablation
 
@@ -240,6 +248,11 @@ SH-kg and SH-tf arms with the six-arm analysis (`scripts/four_arms/`: sanity gat
 reproduction of the KG arm, runs, contrasts, per-class F1, figures). Each sanity check
 stops the chain if it fails; runs are resumable, so after an interruption launch the same
 command again. Tables and figures go to `results/no_shallow/` and `results/four_arms/`.
+
+On the machine that already holds the published runs, use `SKIP_SANITY=1`: the sanity
+checks rewrite the gate records (`results/no_shallow/sanity_check.json`,
+`results/four_arms/sanity_check.json`) and the cached panels in `results/no_shallow/panels/`,
+and add reproduction runs under `sanity_runs/`; finished runs are skipped in any case.
 
 `scripts/slurm/` holds optional launchers for the authors' Slurm cluster; no step needs
 them.

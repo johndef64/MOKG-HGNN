@@ -286,6 +286,8 @@ def read_multiscale_existing():
     rows = {}
     for mj in glob.glob(str(EXISTING_ROOT / "mokghgnn_g*" / "*" / "metrics.json")):
         run = Path(mj).parent
+        if not (run / "confusion_matrix.csv").exists():
+            continue   # interrupted run: confusion_matrix.csv is the last file written
         level = int(re.search(r"mokghgnn_g(\d+)", str(run)).group(1))
         cfg = json.loads((run / "config.json").read_text())
         seed = int(cfg["data"]["split_dir"].rstrip("/\\").split("_")[-1])

@@ -2,9 +2,10 @@
 # Feature-collapse study — MOKG-HGNN (heterogeneous, this model).
 # For each gene count in the grid, rebuild the template with that many genes
 # (per seed, leakage-free) and train the hetero model. Results go under
-# results/feature_collapse/mokghgnn_g<N>/<seed>/.
+# $OUT_ROOT/mokghgnn_g<N>/<timestamp>/ (default OUT_ROOT=results/feature_collapse; it must be
+# a folder under results/).
 #
-# The hypothesis (proposta B): as genes shrink, the multi-scale KG scaffold
+# The hypothesis: as genes shrink, the multi-scale KG scaffold
 # (pathway/GO/disease) keeps performance up while a molecular-only model collapses.
 #
 # Usage (from the repo root):
@@ -15,7 +16,9 @@
 #       (genes, seed) pairs that already have a finished run with the same config
 #       (RESUME=1 does the same). Without it every pair is trained again, and a second
 #       run of the same pair makes scripts/no_shallow and scripts/four_arms stop
-#       ("ambiguous reference").
+#       ("ambiguous reference"). The graph of a pair is named by genes and seed only, so
+#       --resume assumes the default TOP_TF, TOP_MIRNA, GO_MIN_SUPPORT and METAPATH: to
+#       change them, use a different OUT_ROOT.
 #
 # Defaults = the published curve (paper Table S2, KG arm of the factorial study):
 # hetero_sage with configs/best_model_config.yml.
@@ -32,6 +35,14 @@ TOP_MIRNA="${TOP_MIRNA:-100}"
 GO_MIN_SUPPORT="${GO_MIN_SUPPORT:-3}"
 METAPATH="${METAPATH:-}"
 OUT_ROOT="${OUT_ROOT:-results/feature_collapse}"
+# normalise: no leading ./ and no trailing /, so that the recorded experiment name is
+# always the same and --resume keeps recognising finished runs
+OUT_ROOT="${OUT_ROOT#./}"
+while [ "${OUT_ROOT%/}" != "$OUT_ROOT" ]; do OUT_ROOT="${OUT_ROOT%/}"; done
+case "$OUT_ROOT" in
+    results/*) EXP_ROOT="${OUT_ROOT#results/}" ;;   # runs go to results/<EXP_ROOT>/mokghgnn_gN
+    *) echo "OUT_ROOT must be a folder under results/ (got: $OUT_ROOT)" >&2; exit 1 ;;
+esac
 RESUME="${RESUME:-0}"
 case "${1:-}" in
   --resume) RESUME=1 ;;
@@ -50,11 +61,17 @@ trap 'rm -f "$FINDRUN"' EXIT
 cat > "$FINDRUN" <<'PY'
 import glob, json, os, sys, yaml
 results_dir, exp, run_cfg = sys.argv[1:4]
-want = json.loads(json.dumps(yaml.safe_load(open(run_cfg)), default=str))
+def key(c):
+    # data.hetero_dir is left out: in new runs it is the folder of template_path, which is
+    # compared; runs of v1.1.0 and earlier recorded the shared data/prior_knowledge/hetero.
+    c = json.loads(json.dumps(c, default=str))
+    c.get("data", {}).pop("hetero_dir", None)
+    return c
+want = key(yaml.safe_load(open(run_cfg)))
 for d in sorted(glob.glob(os.path.join(results_dir, exp, "*", "")), reverse=True):
     try:
         done = os.path.exists(os.path.join(d, "confusion_matrix.csv"))
-        if done and json.load(open(os.path.join(d, "config.json"))) == want:
+        if done and key(json.load(open(os.path.join(d, "config.json")))) == want:
             print(d)
             break
     except (OSError, ValueError):
@@ -74,7 +91,7 @@ for G in $GENE_GRID; do
     # template + node_*.csv of THIS graph, together (the dataset aligns the features
     # to the node_*.csv of hetero_dir): no level or seed overwrites another's
     GRAPH_DIR="data/prior_knowledge/hetero/collapse_g${G}_seed${S}"
-    EXP="feature_collapse/mokghgnn_g${G}"
+    EXP="${EXP_ROOT}/mokghgnn_g${G}"
     echo ""
     echo "===== MOKG-HGNN | genes=$G | split seed=$S ====="
 

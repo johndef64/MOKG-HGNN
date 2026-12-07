@@ -18,6 +18,15 @@ GENE_GRID="${GENE_GRID:-700 500 300 150 100 50 20}"  # feature-collapse grid (do
 SEEDS="${SEEDS:-42 43 44 45 46}"                     # 5 seeds by default
 MODEL_SEED="${MODEL_SEED:-2025}"
 OUT_ROOT="${OUT_ROOT:-results/feature_collapse}"
+# normalise: no leading ./ and no trailing /, so that the recorded experiment name is
+# always the same and --resume keeps recognising finished runs
+OUT_ROOT="${OUT_ROOT#./}"
+while [ "${OUT_ROOT%/}" != "$OUT_ROOT" ]; do OUT_ROOT="${OUT_ROOT%/}"; done
+case "$OUT_ROOT" in   # checked here, before any training starts
+    results/*) ;;
+    *) echo "OUT_ROOT must be a folder under results/ (got: $OUT_ROOT)" >&2; exit 1 ;;
+esac
+export OUT_ROOT
 # configs: the final model of each side, i.e. the published curves (paper Table S2)
 MOGNNTF_CONFIG="${MOGNNTF_CONFIG:-benchmark/MOGNN-TF/configs/config_final.yml}"
 MOKG_CONFIG="${MOKG_CONFIG:-configs/best_model_config.yml}"

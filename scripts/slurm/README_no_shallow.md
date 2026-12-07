@@ -1,5 +1,9 @@
 # Esperimento no-shallow sul cluster iknos (Slurm)
 
+> **Internal, optional.** Notes on the launchers for the authors' group cluster, kept in
+> Italian. They are not needed to reproduce the results: on any Linux machine with a GPU
+> and conda, run `bash factorial_study.sh` from the repository root (see `README.md`).
+
 Script per lanciare `scripts/no_shallow/` (ticket del 2026-10-10) sul cluster
 iknos, seguendo la guida del cluster (`server-guide.md`, tenuta solo in locale e non versionata:
 contiene indirizzi e dettagli interni). Tutto è nuovo: nessuno script esistente viene modificato.
