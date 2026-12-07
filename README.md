@@ -263,7 +263,8 @@ them.
   supplementary material (`supplementary/`) of the submitted manuscript.
 - **v1.1.0** ([10.5281/zenodo.24839360](https://doi.org/10.5281/zenodo.24839360)): adds the
   paired factorial study. Model code unchanged.
-- **v1.1.1**: maintenance release. TCGA downloads from stable UCSC Xena URLs with SHA-256
+- **v1.1.1** ([10.5281/zenodo.24947470](https://doi.org/10.5281/zenodo.24947470)): maintenance
+  release. TCGA downloads from stable UCSC Xena URLs with SHA-256
   checks, a frozen RefSeq-to-gene snapshot and reference tables in `resources/`,
   `scripts/verify_data.py`, one folder per graph and `--resume` in the launchers, launcher
   defaults set to the published configurations, and a bash launcher for the factorial study
