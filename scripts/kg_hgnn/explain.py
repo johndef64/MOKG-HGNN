@@ -23,6 +23,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -71,6 +72,22 @@ def _infer_seed(split_dir):
     return m.replace("splits_seed_", "")
 
 
+def _fs_dir(cfg, seed):
+    """(feature-selection dir, GO min support) of the run's graph. Runs of the current
+    train_and_eval.sh / collapse_mokghgnn.sh record their own graph folder in
+    data.hetero_dir, whose name identifies the feature selection; older runs used the
+    single per-seed folder splits_seed_<S>."""
+    fs_root = "data/training/feature_selection"
+    hd = os.path.basename(str(cfg["data"].get("hetero_dir") or "").rstrip("/\\"))
+    m = re.fullmatch(r"g(\d+)_tf(\d+)_mi(\d+)_go(\d+).*_seed(\d+)", hd)
+    if m:
+        g, tf, mi, go, s = m.groups()
+        return f"{fs_root}/fs_g{g}_tf{tf}_mi{mi}_seed{s}", go
+    if re.fullmatch(r"collapse_g\d+_seed\d+", hd):
+        return f"{fs_root}/{hd}", "3"
+    return f"{fs_root}/splits_seed_{seed}", "3"
+
+
 def rebuild_template(run_dir, cfg, out_dir):
     """Rebuild the exact template this run trained on (same metapath/scales),
     into out_dir, which also gets the node_*.csv vocabularies for name mapping."""
@@ -79,7 +96,7 @@ def rebuild_template(run_dir, cfg, out_dir):
     if os.path.exists(gip):
         gi = json.load(open(gip))
     seed = _infer_seed(cfg["data"]["split_dir"])
-    fs = f"data/training/feature_selection/splits_seed_{seed}"
+    fs, go_min = _fs_dir(cfg, seed)
     if not os.path.exists(os.path.join(fs, "selected_genes.csv")):
         raise FileNotFoundError(
             f"Feature selection for seed {seed} not found ({fs}). Rebuild it first "
@@ -97,7 +114,7 @@ def rebuild_template(run_dir, cfg, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     cmd = ["python", "scripts/preprocessing/priors/build_hetero_graph.py",
            "--gene-list", f"{fs}/selected_genes.csv", "--tf-list", f"{fs}/selected_tf.csv",
-           "--mirna-list", f"{fs}/selected_mirna.txt", "--go-min-support", "3",
+           "--mirna-list", f"{fs}/selected_mirna.txt", "--go-min-support", go_min,
            "--out-dir", out_dir, "--force", *flags]
     print(f"[explain] rebuilding template ({' '.join(flags) or 'no extra flags'}) -> {out_dir}")
     subprocess.run(cmd, check=True)

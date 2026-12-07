@@ -26,7 +26,7 @@ from plot_comparison import TEAL, GREY, BLACK, plt  # noqa: E402
 ORANGE = "#D9822B"
 # transversal / pan-squamous clusters, highlighted as in the original per-class figure
 TRANSVERSAL = {"C10", "C17", "C20", "C25"}
-MAPPING = C.REPO / "data" / "omics" / "TCGA_iCluster_C1-C28_mapping.csv"
+MAPPING = C.REPO / "resources" / "TCGA_iCluster_C1-C28_mapping.csv"
 
 
 def labels():

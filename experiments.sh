@@ -123,12 +123,9 @@ case "$WHICH" in
     echo "==> per-class aggregation | experiment: $EXP_DIR"
     [ -d "$EXP_DIR" ] || { echo "No such experiment folder: $EXP_DIR (train it first, or set MODEL=<name>)." >&2; exit 1; }
 
-    # reference table (from the paper's LaTeX); build it once if missing
-    REF="paper/table_per_class_mognn-tf.csv"
-    if [ ! -f "$REF" ]; then
-      echo "    [ref] $REF missing — converting from the LaTeX table"
-      run scripts/kg_hgnn/tex_per_class_to_csv.py
-    fi
+    # reference table: published MOGNN-TF per-class results, tracked in the repo
+    REF="resources/table_per_class_mognn-tf.csv"
+    [ -f "$REF" ] || { echo "Missing reference table: $REF" >&2; exit 1; }
 
     run scripts/kg_hgnn/per_class_aggregate.py --results "$EXP_DIR"
     echo "==> done. per_class_aggregate.csv + per_class_vs_mognntf.csv/.png in: $EXP_DIR"

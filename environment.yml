@@ -1,4 +1,4 @@
-name: mognn-tf
+name: gnn
 channels:
   - pytorch
   - conda-forge
@@ -28,8 +28,6 @@ dependencies:
       - optuna
       - wandb
       - python-dotenv
-      - gdown
-      - mygene
       - requests
       - pyyaml
       - openpyxl

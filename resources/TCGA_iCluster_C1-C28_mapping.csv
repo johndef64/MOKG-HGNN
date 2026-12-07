@@ -1,0 +1,29 @@
+iCluster,iCluster_label,cluster_type,pan_organ_system,dominant_tumor_acronym,dominant_tumor_full_name,associated_acronyms,defining_feature
+C1,STAD (EBV-CIMP),single-dominant,pan-GI,STAD,Stomach Adenocarcinoma,STAD,"EBV-associated, hypermethylated (CIMP) gastric tumors"
+C2,BRCA (HER2 amp),mixed,none (CNA-driven),BRCA,Breast Invasive Carcinoma,BRCA;BLCA;STAD,ERBB2/HER2-amplified tumors
+C3,mesenchymal (immune),mixed,none,SARC,Sarcoma,SARC;+others,"Mesenchymal; high immune signaling (PD1/CTLA4)"
+C4,pan-GI (CRC),mixed,pan-GI,COAD,Colon Adenocarcinoma,COAD;READ,"Colorectal, chromosomal instability (CIN)"
+C5,CNS/endocrine,mixed,none,,,PCPG;+others,CNS and endocrine (neuroendocrine) tumors
+C6,OV,single-dominant,none,OV,Ovarian Serous Cystadenocarcinoma,OV,Single tumor type dominant
+C7,mixed (chr9 del),mixed,none,SARC,Sarcoma,SARC;+others,"Mesenchymal; chromosome 9 deletion"
+C8,UCEC,single-dominant,pan-gyn,UCEC,Uterine Corpus Endometrial Carcinoma,UCEC,"Single-type dominant; POLE-hypermutated subset"
+C9,ACC/KICH,mixed,none,ACC,Adrenocortical Carcinoma,ACC;KICH,Hypodiploid; adrenocortical + chromophobe kidney
+C10,pan-SCC (9p del),mixed,pan-squamous,LUSC,Lung Squamous Cell Carcinoma,LUSC;HNSC;+others,"Squamous; 9p deletion, 3q amplification"
+C11,LGG (IDH1 mut),single-dominant,none,LGG,Brain Lower Grade Glioma,LGG,IDH1-mutant lower-grade glioma (very high silhouette)
+C12,THCA,single-dominant,none,THCA,Thyroid Carcinoma,THCA,Single tumor type dominant
+C13,mixed (chr8 del),mixed,none,,,BRCA;UCEC;UCS;BLCA,"Highly aneuploid; chr8 deletion; basal signaling"
+C14,LUAD,single-dominant,none,LUAD,Lung Adenocarcinoma,LUAD,"Single-type dominant; smoking mutational signature"
+C15,SKCM/UVM,mixed,none,SKCM,Skin Cutaneous Melanoma,SKCM;UVM,"Melanoma of skin+eye; UVB signature; highest TMB"
+C16,PRAD,single-dominant,none,PRAD,Prostate Adenocarcinoma,PRAD,Single tumor type dominant (high silhouette)
+C17,not individually described in main text,unspecified,unspecified,,,,VERIFY in Table S6 of Hoadley 2018 (not labeled in article text)
+C18,pan-GI (MSI),mixed,pan-GI,,,STAD;COAD,Microsatellite-instability (MSI) GI tumors
+C19,BRCA (luminal),single-dominant,pan-gyn,BRCA,Breast Invasive Carcinoma,BRCA,"Luminal breast; estrogen-signaling program"
+C20,mixed (stromal/immune),mixed,multiple,,,25 tumor types,"Most heterogeneous cluster; stromal/immune signals"
+C21,DLBC,single-dominant,none,DLBC,Lymphoid Neoplasm Diffuse Large B-cell Lymphoma,DLBC,Single tumor type dominant
+C22,mesenchymal (chr9 del),mixed,none,SARC,Sarcoma,SARC;+others,"Mesenchymal; SARC-enriched; chr9 deletion"
+C23,GBM/LGG (IDH1wt),mixed,none,GBM,Glioblastoma Multiforme,GBM;LGG,IDH-wildtype glioma
+C24,LAML,single-dominant,none,LAML,Acute Myeloid Leukemia,LAML,"Single-type dominant; lowest TMB; liquid tumor (often excluded -> empty class)"
+C25,pan-SCC (chr11 amp),mixed,pan-squamous,,,squamous types,"Squamous; chromosome 11 amplification"
+C26,LIHC,single-dominant,none,LIHC,Liver Hepatocellular Carcinoma,LIHC,Single tumor type dominant
+C27,pan-SCC (HPV),mixed,pan-squamous,CESC,Cervical Squamous Cell Carcinoma and Endocervical Adenocarcinoma,CESC;HNSC;BLCA,HPV-associated squamous
+C28,pan-kidney,mixed,pan-kidney,KIRC,Kidney Renal Clear Cell Carcinoma,KIRC;KIRP,Pan-kidney (clear cell + papillary)

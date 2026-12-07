@@ -4,6 +4,7 @@ Esempio:
   python prepare_pancan.py --src data/pancan_tcga/raw --out data/pancan_tcga/processed
 """
 import os
+import sys
 import gc
 import argparse
 import pandas as pd
@@ -34,8 +35,8 @@ def process_file(key, file_path, save_dir):
         else:
             df = pd.read_csv(file_path, sep='\t', low_memory=False, dtype=dtype)
     except Exception as e:
-        print(f"Error reading {file_path}: {e}")
-        return
+        # fail loudly: a half-prepared raw folder only breaks later, far from the cause
+        raise RuntimeError(f"Error reading {file_path}: {e}") from e
 
     # For omics data (expression, mirna, cnv, metylation) transpose
     if key in ['expression', 'mirna', 'cnv', 'metylation']:
@@ -92,6 +93,7 @@ def main():
         'cnv': 'cnv.tsv.gz'
     }
 
+    missing = []
     for key, fname in expected.items():
         if keys and key not in keys:
             continue
@@ -100,7 +102,10 @@ def main():
         if os.path.exists(fpath):
             process_file(key, fpath, args.out)
         else:
-            print(f"File not found, skipping: {fpath}")
+            missing.append(fpath)
+            print(f"File not found: {fpath}")
+    if missing:
+        sys.exit(f"Missing raw files (run scripts/download_pancan.py first): {missing}")
 
 
 if __name__ == '__main__':

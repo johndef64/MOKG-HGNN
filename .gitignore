@@ -135,3 +135,7 @@ scripts/kg_hgnn/render_semantic_graph_v0.py
 # Supplementary material of the revised manuscript (v4): kept local until the revision is
 # decided; the submitted version stays in supplementary/
 supplementary_v4/
+
+# curated tables read by the pipeline (see resources/README.md)
+!resources/*.json
+!resources/*.tsv

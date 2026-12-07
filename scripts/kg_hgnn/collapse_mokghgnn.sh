@@ -10,12 +10,20 @@
 # Usage (from the repo root):
 #   bash scripts/kg_hgnn/collapse_mokghgnn.sh
 #   SEEDS="42 43 44 45 46" GENE_GRID="700 500 300 150 100 50 20" bash scripts/kg_hgnn/collapse_mokghgnn.sh
-#   BACKBONE=rgcn CONFIG=configs/config_kg_hgnn_best.yml bash scripts/kg_hgnn/collapse_mokghgnn.sh
+#   BACKBONE=rgcn CONFIG=configs/config_kg_hgnn_rgcn.yml bash scripts/kg_hgnn/collapse_mokghgnn.sh
+#   bash scripts/kg_hgnn/collapse_mokghgnn.sh --resume   # after an interruption: skip the
+#       (genes, seed) pairs that already have a finished run with the same config
+#       (RESUME=1 does the same). Without it every pair is trained again, and a second
+#       run of the same pair makes scripts/no_shallow and scripts/four_arms stop
+#       ("ambiguous reference").
+#
+# Defaults = the published curve (paper Table S2, KG arm of the factorial study):
+# hetero_sage with configs/best_model_config.yml.
 set -euo pipefail
 
 ENV_NAME="${ENV_NAME:-gnn}"
-CONFIG="${CONFIG:-configs/config_kg_hgnn.yml}"       # "best available" MOKG-HGNN config
-BACKBONE="${BACKBONE:-hgt}"
+CONFIG="${CONFIG:-configs/best_model_config.yml}"    # final MOKG-HGNN model (hetero_sage)
+BACKBONE="${BACKBONE:-hetero_sage}"
 GENE_GRID="${GENE_GRID:-700 500 300 150 100 50 20}"  # feature-collapse grid (down)
 SEEDS="${SEEDS:-42 43 44 45 46}"                     # split seeds (default 5)
 MODEL_SEED="${MODEL_SEED:-2025}"                     # fixed model init seed
@@ -24,14 +32,38 @@ TOP_MIRNA="${TOP_MIRNA:-100}"
 GO_MIN_SUPPORT="${GO_MIN_SUPPORT:-3}"
 METAPATH="${METAPATH:-}"
 OUT_ROOT="${OUT_ROOT:-results/feature_collapse}"
+RESUME="${RESUME:-0}"
+case "${1:-}" in
+  --resume) RESUME=1 ;;
+  "") ;;
+  *) echo "unknown argument: $1 (use --resume)" >&2; exit 1 ;;
+esac
 
 export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 run() { conda run --no-capture-output -n "$ENV_NAME" python -u "$@"; }
 
+# Finished run of this experiment with exactly this config (confusion_matrix.csv is the
+# last file the runner writes, so an interrupted run never matches). Serves --resume.
+FINDRUN="$(mktemp --suffix=.py)"
+trap 'rm -f "$FINDRUN"' EXIT
+cat > "$FINDRUN" <<'PY'
+import glob, json, os, sys, yaml
+results_dir, exp, run_cfg = sys.argv[1:4]
+want = json.loads(json.dumps(yaml.safe_load(open(run_cfg)), default=str))
+for d in sorted(glob.glob(os.path.join(results_dir, exp, "*", "")), reverse=True):
+    try:
+        done = os.path.exists(os.path.join(d, "confusion_matrix.csv"))
+        if done and json.load(open(os.path.join(d, "config.json"))) == want:
+            print(d)
+            break
+    except (OSError, ValueError):
+        continue
+PY
+
 echo "############################################################"
 echo "# MOKG-HGNN feature-collapse | backbone=$BACKBONE"
-echo "# genes: $GENE_GRID | seeds: $SEEDS | out: $OUT_ROOT"
+echo "# genes: $GENE_GRID | seeds: $SEEDS | out: $OUT_ROOT | resume: $RESUME"
 echo "############################################################"
 
 for G in $GENE_GRID; do
@@ -39,9 +71,42 @@ for G in $GENE_GRID; do
     SPLIT_DIR="data/training/splits/splits_seed_${S}"
     FS_DIR="data/training/feature_selection/collapse_g${G}_seed${S}"
     TEMPLATE="data/prior_knowledge/hetero/collapse_g${G}_seed${S}.pt"
+    # template + node_*.csv of THIS graph, together (the dataset aligns the features
+    # to the node_*.csv of hetero_dir): no level or seed overwrites another's
+    GRAPH_DIR="data/prior_knowledge/hetero/collapse_g${G}_seed${S}"
     EXP="feature_collapse/mokghgnn_g${G}"
     echo ""
     echo "===== MOKG-HGNN | genes=$G | split seed=$S ====="
+
+    # 0) per-run config, first so --resume can skip the pair. results_dir stays
+    #    "results"; experiment_name carries the collapse sub-path
+    #    (feature_collapse/mokghgnn_gN) so runs land under OUT_ROOT.
+    RUN_CFG="$(mktemp --suffix=.yml)"
+    MKCFG="$(mktemp --suffix=.py)"
+    cat > "$MKCFG" <<'PY'
+import sys, yaml
+src, dst, mseed, split_dir, template, hetero_dir, exp, backbone = sys.argv[1:9]
+cfg = yaml.safe_load(open(src))
+cfg["project"]["seed"] = int(mseed)
+cfg["project"]["experiment_name"] = exp        # e.g. feature_collapse/mokghgnn_g300
+cfg["paths"]["results_dir"] = "results"
+cfg["data"]["split_dir"] = split_dir
+cfg["data"]["template_path"] = template
+cfg["data"]["hetero_dir"] = hetero_dir
+cfg["model"]["backbone"] = backbone
+yaml.safe_dump(cfg, open(dst, "w"))
+PY
+    run "$MKCFG" "$CONFIG" "$RUN_CFG" "$MODEL_SEED" "$SPLIT_DIR" "$TEMPLATE" "$GRAPH_DIR" "$EXP" "$BACKBONE"
+    rm -f "$MKCFG"
+
+    if [ "$RESUME" = "1" ]; then
+        DONE_DIR="$(run "$FINDRUN" results "$EXP" "$RUN_CFG" | tail -1)"
+        if [ -n "$DONE_DIR" ]; then
+            echo "[resume] genes=$G seed=$S already done -> $DONE_DIR"
+            rm -f "$RUN_CFG"
+            continue
+        fi
+    fi
 
     # 1) split (idempotent)
     run -m multiomics_kg_hgnn.pancancer_prediction.preprocessing.make_splits --seeds "$S"
@@ -56,27 +121,9 @@ for G in $GENE_GRID; do
         --tf-list "$FS_DIR/selected_tf.csv" \
         --mirna-list "$FS_DIR/selected_mirna.txt" \
         --go-min-support "$GO_MIN_SUPPORT" $METAPATH \
-        --out-dir data/prior_knowledge/hetero --force
-    cp data/prior_knowledge/hetero/hetero_graph_template.pt "$TEMPLATE"
-
-    # 3) per-run config. results_dir stays "results"; experiment_name carries the
-    #    collapse sub-path (feature_collapse/mokghgnn_gN) so runs land under OUT_ROOT.
-    RUN_CFG="$(mktemp --suffix=.yml)"
-    MKCFG="$(mktemp --suffix=.py)"
-    cat > "$MKCFG" <<'PY'
-import sys, yaml
-src, dst, mseed, split_dir, template, exp, backbone = sys.argv[1:8]
-cfg = yaml.safe_load(open(src))
-cfg["project"]["seed"] = int(mseed)
-cfg["project"]["experiment_name"] = exp        # e.g. feature_collapse/mokghgnn_g300
-cfg["paths"]["results_dir"] = "results"
-cfg["data"]["split_dir"] = split_dir
-cfg["data"]["template_path"] = template
-cfg["model"]["backbone"] = backbone
-yaml.safe_dump(cfg, open(dst, "w"))
-PY
-    run "$MKCFG" "$CONFIG" "$RUN_CFG" "$MODEL_SEED" "$SPLIT_DIR" "$TEMPLATE" "$EXP" "$BACKBONE"
-    rm -f "$MKCFG"
+        --out-dir "$GRAPH_DIR" --force
+    # the .pt copy keeps the name read by scripts/four_arms and scripts/no_shallow
+    cp "$GRAPH_DIR/hetero_graph_template.pt" "$TEMPLATE"
 
     # 4) train
     run scripts/kg_hgnn/train.py --config "$RUN_CFG"

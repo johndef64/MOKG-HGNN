@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mokg-hgnn"
-version = "1.1.0"
+version = "1.1.1"
 description = "MOKG-HGNN: Multi-scale heterogeneous GNN over a biomedical knowledge graph for pan-cancer molecular subtype prediction"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -41,10 +41,13 @@ dependencies = [
     "wandb",
     "ijson",
     "python-dotenv",
-    "gdown",
-    "mygene",
     "requests",
 ]
+
+[project.optional-dependencies]
+# only to re-query the RefSeq -> gene mapping (REFRESH_REFSEQ=1 bash prepare_data.sh);
+# by default the pipeline reads the frozen snapshot in resources/
+refresh = ["mygene"]
 
 # The framework lives in src/ (multiomics_kg_hgnn); the MOGNN-TF baseline is
 # vendored under benchmark/MOGNN-TF (multiomics_gnn) so it stays importable and

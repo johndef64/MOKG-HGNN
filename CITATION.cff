@@ -2,11 +2,19 @@ cff-version: 1.2.0
 title: "MOKG-HGNN: code and supplementary material"
 message: "If you use this software, please cite it as below."
 type: software
-version: 1.1.0
+version: 1.1.1
 license: MIT
 repository-code: "https://github.com/johndef64/MOKG-HGNN"
 abstract: >-
-  Code and supplementary material of MOKG-HGNN. Version 1.1.0 adds to version
+  Code and supplementary material of MOKG-HGNN. Version 1.1.1 is a maintenance
+  release of version 1.1.0: data downloads from stable URLs with SHA-256 checks,
+  frozen reference tables in resources/, a data verification script, resumable
+  launchers with one folder per graph and defaults set to the published
+  configurations, and a bash launcher for the factorial study. Model code and
+  published results are unchanged.
+
+
+  Version 1.1.0 (DOI 10.5281/zenodo.24839360) adds to version
   1.0.0 the paired factorial study (knowledge graph
   versus molecular graph, with and without the shallow feature branch, and the
   feature-only references), in scripts/no_shallow/ and scripts/four_arms/. The

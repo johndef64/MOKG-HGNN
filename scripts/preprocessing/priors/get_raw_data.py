@@ -118,6 +118,7 @@ def get_biogrid_data(save_dir):
     biogrid_data_zip = "https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-5.0.250/BIOGRID-ORGANISM-5.0.250.tab3.zip"
     print("Downloading BioGRID data...")
     response = requests.get(biogrid_data_zip)
+    response.raise_for_status()  # fail loudly instead of silently skipping the prior
     if response.status_code == 200:
         # extract homo sapiens BIOGRID-ORGANISM-Homo_sapiens-5.0.250.tab3.txt
         with zipfile.ZipFile(io.BytesIO(response.content)) as z:
@@ -141,7 +142,7 @@ def get_data(link, output_dir, file_name):
         with open(os.path.join(output_dir, file_name), "wb") as f:
             f.write(response.content)
     else:
-        print(f"Failed to download {file_name}.")
+        raise RuntimeError(f"Failed to download {file_name} from {link} (HTTP {response.status_code})")
 
 
 def main():

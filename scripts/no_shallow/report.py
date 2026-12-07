@@ -106,7 +106,8 @@ def _sanity_section():
     out.append(f"- Modello variante (struttura e classifier su theta1): "
                f"**{s['A4_variant_model']['passed']}**")
     r = s["A5_references"]
-    out.append(f"- Serie esistenti complete e coerenti con la Tab. S2 pubblicata: **{r['ok']}**")
+    out.append(f"- Serie esistenti complete: **{r['ok']}**; coerenti con la Tab. S2 pubblicata: "
+               f"**{r.get('matches_published_S2', not r.get('published_S2_mismatches'))}**")
     b = s.get("B_reproduction")
     if b:
         reps = ", ".join(f"{x['test_macro_f1']:.4f} (delta {x['delta_test_macro_f1']:+.4f})" for x in b["repeats"])

@@ -6,7 +6,7 @@ per_class_metrics.csv, so the value added here is (a) mean ± s.d. across the
 seeds of a multi-run experiment and (b) the head-to-head against the baseline.
 
 Reads   results/<experiment>/<ts>/per_class_metrics.csv  (all runs found)
-        paper/table_per_class_mognn-tf.csv               (reference, see
+        resources/table_per_class_mognn-tf.csv               (reference, see
                                                           tex_per_class_to_csv.py)
 Writes into --results:
   - per_class_aggregate.csv   ours: class, n_seeds, support, P/R/F1 mean+sd
@@ -27,8 +27,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REFERENCE = "paper/table_per_class_mognn-tf.csv"
-MAPPING = "data/omics/TCGA_iCluster_C1-C28_mapping.csv"
+REFERENCE = "resources/table_per_class_mognn-tf.csv"
+MAPPING = "resources/TCGA_iCluster_C1-C28_mapping.csv"
 BASELINE = "MOGNN-TF (GCN)"   # the tuned baseline we compare against
 METRICS = ["precision", "recall", "f1"]
 

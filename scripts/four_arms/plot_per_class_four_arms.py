@@ -37,7 +37,7 @@ ORANGE = "#D9822B"
 # transversal (C20, stromal/immune across many tumour types) and pan-squamous (C10, C25, C27, the
 # TP53 block of the explanations); C17 is not transversal (mostly BRCA in this cohort)
 TRANSVERSAL = {"C10", "C20", "C25", "C27"}
-MAPPING = core.REPO / "data" / "omics" / "TCGA_iCluster_C1-C28_mapping.csv"
+MAPPING = core.REPO / "resources" / "TCGA_iCluster_C1-C28_mapping.csv"
 LEVEL = 700
 
 

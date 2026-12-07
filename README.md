@@ -37,7 +37,18 @@ Conda and a CUDA GPU (tested on CUDA 12.8 / torch 2.7 / PyG 2.7). Everything run
 Raw and preprocessed data live in `data/` (gitignored). If absent, `prepare_data.sh`
 regenerates everything end to end: it downloads the **PheKnowLator** tables
 (`scripts/download_pkt.py`, ~290 MB) and the **TCGA Pan-Cancer omics**
-(`scripts/download_pancan.py`), preprocesses them and builds the splits.
+(`scripts/download_pancan.py`, which checks each file against the SHA-256 of the data
+used for the published results), preprocesses them and builds the splits. To check that
+the prepared data are identical to the original ones:
+
+```bash
+SEEDS="42 43 44 45 46" bash prepare_data.sh
+python scripts/verify_data.py
+```
+
+The RefSeq to gene mapping of the miRNA targets is read from a frozen snapshot
+(`resources/refseq2gene_mappings.tsv`), because mygene.info revises its annotations and
+a fresh query no longer returns the same mapping.
 
 ## Quick start
 
@@ -82,12 +93,15 @@ and are decided at graph-construction time, not at runtime:
 METAPATH=--metapath BACKBONE=hetero_sage bash train_and_eval.sh
 ```
 
-> **Reproducibility caveat.** The template is always written to
-> `data/prior_knowledge/hetero/hetero_graph_template.pt`. Rebuilding it with a different
-> configuration at the same path overwrites it, and older checkpoints stop matching
-> (edge-type mismatch). Use `--runs`, which saves one template per seed, or change
-> `OUT_DIR`. To inspect which graph a run was trained on:
-> `python scripts/kg_hgnn/which_graph.py`.
+> **One folder per graph.** `train_and_eval.sh` builds each graph (template plus its
+> `node_*.csv`) in its own folder, named after everything that defines it, e.g.
+> `data/prior_knowledge/hetero/g700_tf200_mi100_go3_seed42/`, and each run's
+> `config.json` points to it. Different gene levels, panels or builder flags never
+> overwrite each other, and jobs can run in parallel. A graph already built is reused
+> (`REBUILD=1` forces a rebuild). After an interruption, `--resume` skips the seeds that
+> already finished with the same configuration. `make_graph.sh` and `tune.sh` still use the
+> single template in `data/prior_knowledge/hetero/`. To inspect which graph a run was
+> trained on: `python scripts/kg_hgnn/which_graph.py`.
 
 Other knobs (environment variables): `TOP_GENES` (default 700), `TOP_TF` (200),
 `TOP_MIRNA` (100), `SEED`, `GO_MIN_SUPPORT` (3), `CONFIG`.
@@ -118,6 +132,19 @@ fixed by design rather than optimised.
 
 ## Experiments
 
+### Final models
+
+The two published variants of the tuned hetero_sage model, over 5 split seeds (42-46):
+`full` (gene + pathway + GO + disease, `configs/best_model_config.yml`) and `optimized`
+(without GO, `configs/best_model_config_optimized.yml`). The per-class analysis and the
+explainability below read these checkpoints from `results/best_model_<variant>_hetero_sage/`.
+
+```bash
+bash train_best_models.sh                    # both variants
+VARIANTS="full" bash train_best_models.sh    # only the one used by per_class / explain
+RESUME=1 bash train_best_models.sh           # after an interruption: skip finished seeds
+```
+
 ### Ablation
 
 Removes one factor at a time from the full configuration, rebuilding the template only
@@ -145,6 +172,9 @@ molecular panel shrinks.
 ```bash
 MODELS="mokghgnn mognntf" bash run_feature_collapse.sh
 ```
+
+Re-launching after an interruption skips the (genes, seed) pairs already finished on both
+sides, so each pair keeps exactly one run (the factorial scripts below require it).
 
 The comparison is only meaningful if both models see the *same* features:
 `scripts/collapse_mognntf.py` forces the molecular baseline onto the identical surviving
@@ -195,31 +225,36 @@ multi-scale model with and without it (KG, KG+S), and the shallow branch alone u
 training recipe (SH-tf, SH-kg), the feature-only references. The model package is not
 modified: the new arms reuse it by import.
 
-```bash
-# arm without the shallow branch (MOL); details in scripts/no_shallow/README.md
-python scripts/no_shallow/sanity_check.py --repeats 2 --num-workers 0
-python scripts/no_shallow/run_no_shallow.py --num-workers 0
-python scripts/no_shallow/compare.py
-python scripts/no_shallow/graph_topology.py
+**Order matters.** The KG and MOL+S arms are the two curves of the feature-collapse study,
+which these scripts read from `results/feature_collapse/` and do not retrain: run
+`run_feature_collapse.sh` first (default seeds 42-46).
 
-# arms KG+S, SH-kg, SH-tf, then the six-arm analysis
-python scripts/four_arms/sanity_check.py --repro 1    # gate for the runs
-python scripts/four_arms/run_four_arms.py
-python scripts/four_arms/compare.py
-python scripts/four_arms/per_class_four_arms.py
-python scripts/four_arms/plot_four_arms.py
-python scripts/four_arms/plot_per_class_four_arms.py --labels neutral \
-    --label-file scripts/four_arms/subtype_labels.csv
+```bash
+bash factorial_study.sh                  # sanity gates -> runs -> tables, figures, report
+SKIP_SANITY=1 bash factorial_study.sh    # sanity checks already passed on this machine
 ```
 
-Slurm launchers for a GPU cluster are in `scripts/slurm/`. The scripts write their tables
-and figures under `results/no_shallow/` and `results/four_arms/`.
+The launcher runs, in order, the arm without the shallow branch (`scripts/no_shallow/`:
+sanity gate, 35 runs, comparison, graph topology, figures, report) and then the KG+S,
+SH-kg and SH-tf arms with the six-arm analysis (`scripts/four_arms/`: sanity gate with one
+reproduction of the KG arm, runs, contrasts, per-class F1, figures). Each sanity check
+stops the chain if it fails; runs are resumable, so after an interruption launch the same
+command again. Tables and figures go to `results/no_shallow/` and `results/four_arms/`.
+
+`scripts/slurm/` holds optional launchers for the authors' Slurm cluster; no step needs
+them.
 
 ## Versions
 
 - **v1.0.0** ([10.5281/zenodo.22047821](https://doi.org/10.5281/zenodo.22047821)): code and
   supplementary material (`supplementary/`) of the submitted manuscript.
-- **v1.1.0**: adds the paired factorial study. Model code unchanged.
+- **v1.1.0** ([10.5281/zenodo.24839360](https://doi.org/10.5281/zenodo.24839360)): adds the
+  paired factorial study. Model code unchanged.
+- **v1.1.1**: maintenance release. TCGA downloads from stable UCSC Xena URLs with SHA-256
+  checks, a frozen RefSeq-to-gene snapshot and reference tables in `resources/`,
+  `scripts/verify_data.py`, one folder per graph and `--resume` in the launchers, launcher
+  defaults set to the published configurations, and a bash launcher for the factorial study
+  (`factorial_study.sh`). Model code and published results unchanged.
 
 ## Repository layout
 

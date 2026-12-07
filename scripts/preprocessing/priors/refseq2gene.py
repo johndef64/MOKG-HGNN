@@ -1,3 +1,12 @@
+"""RefSeq (NM_) -> gene symbol mapping for the miRDB targets, queried from mygene.info.
+
+Not run by default. The published results used the snapshot of May 2026, frozen in
+resources/refseq2gene_mappings.tsv, which prepare_data.sh copies into
+data/prior_knowledge/. mygene.info revises gene annotations over time, so a fresh query
+returns a slightly different mapping (in December 2026: 58 symbols renamed, one miRNA
+target edge lost at the top-100 miRNA panel). Run it only to refresh the mapping on
+purpose: REFRESH_REFSEQ=1 bash prepare_data.sh (needs `pip install mygene`).
+"""
 #%%
 #load miRDB
 import mygene

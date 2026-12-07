@@ -55,7 +55,7 @@ def parse_table(tex_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tex", default="paper/table_per_class_mognn-tf.tex")
-    ap.add_argument("--out", default="paper/table_per_class_mognn-tf.csv")
+    ap.add_argument("--out", default="resources/table_per_class_mognn-tf.csv")
     args = ap.parse_args()
 
     rows = parse_table(args.tex)

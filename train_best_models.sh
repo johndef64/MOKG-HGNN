@@ -16,7 +16,8 @@
 # land in results/<experiment_name>/ with the per-seed mean ± s.d. aggregated.
 #
 # Usage (from the repo root):
-#   bash train_best_models.sh                 # both variants, 10 seeds (default)
+#   bash train_best_models.sh                 # both variants, 5 seeds (default)
+#   RESUME=1 bash train_best_models.sh        # after an interruption: skip finished seeds
 #   RUNS=5 bash train_best_models.sh          # fewer seeds
 #   VARIANTS="optimized" bash train_best_models.sh   # only one variant
 #

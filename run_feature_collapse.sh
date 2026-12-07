@@ -8,6 +8,8 @@
 #   bash run_feature_collapse.sh                 # both models, default grid + seeds
 #   MODELS="mokghgnn" bash run_feature_collapse.sh   # only one model
 #   GENE_GRID="700 300 100 50" SEEDS="42 43 44" bash run_feature_collapse.sh
+# Re-launching after an interruption resumes: finished (genes, seed) pairs are skipped
+# on both sides, and only the interrupted run is redone.
 set -euo pipefail
 
 ENV_NAME="${ENV_NAME:-gnn}"
@@ -16,14 +18,19 @@ GENE_GRID="${GENE_GRID:-700 500 300 150 100 50 20}"  # feature-collapse grid (do
 SEEDS="${SEEDS:-42 43 44 45 46}"                     # 5 seeds by default
 MODEL_SEED="${MODEL_SEED:-2025}"
 OUT_ROOT="${OUT_ROOT:-results/feature_collapse}"
-# configs: "best available" for each model
+# configs: the final model of each side, i.e. the published curves (paper Table S2)
 MOGNNTF_CONFIG="${MOGNNTF_CONFIG:-benchmark/MOGNN-TF/configs/config_final.yml}"
-MOKG_CONFIG="${MOKG_CONFIG:-configs/config_kg_hgnn.yml}"
-BACKBONE="${BACKBONE:-hgt}"
+MOKG_CONFIG="${MOKG_CONFIG:-configs/best_model_config.yml}"
+BACKBONE="${BACKBONE:-hetero_sage}"
 
 export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 mkdir -p "$OUT_ROOT"
+
+# Splits for every seed up front (idempotent): prepare_data.sh creates only seed 42 by
+# default, and the MOGNN-TF runner reads existing splits without creating them.
+conda run --no-capture-output -n "$ENV_NAME" python -u \
+    -m multiomics_kg_hgnn.pancancer_prediction.preprocessing.make_splits --seeds $SEEDS
 
 echo "############################################################"
 echo "# FEATURE-COLLAPSE experiment"
@@ -44,9 +51,11 @@ for M in $MODELS; do
       ;;
     mokghgnn)
       echo ""; echo "########## MOKG-HGNN (heterogeneous, backbone=$BACKBONE) ##########"
+      # --resume, as for MOGNN-TF: skip the (genes, seed) pairs already finished with
+      # the same config, so a re-launch never leaves two runs of one pair
       GENE_GRID="$GENE_GRID" SEEDS="$SEEDS" MODEL_SEED="$MODEL_SEED" \
         CONFIG="$MOKG_CONFIG" BACKBONE="$BACKBONE" OUT_ROOT="$OUT_ROOT" \
-        bash scripts/kg_hgnn/collapse_mokghgnn.sh
+        bash scripts/kg_hgnn/collapse_mokghgnn.sh --resume
       ;;
     *) echo "unknown model: $M (use mognntf | mokghgnn)" >&2; exit 1 ;;
   esac

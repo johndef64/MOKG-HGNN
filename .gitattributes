@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Frozen snapshot read by the pipeline: keep its bytes (and SHA-256) as generated
+resources/refseq2gene_mappings.tsv -text
+
+# Launchers must keep LF line endings on every OS (bash fails on CRLF)
+*.sh text eol=lf
+*.sbatch text eol=lf

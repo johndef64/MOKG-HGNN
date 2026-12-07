@@ -35,8 +35,9 @@ case "${1:-}" in
 esac
 
 ENV_NAME="${ENV_NAME:-gnn}"
-CONFIG="${CONFIG:-configs/config_kg_hgnn.yml}"     # "best available" MOKG-HGNN config
-BACKBONE="${BACKBONE:-hgt}"
+# defaults = the published ablation (results/ablation_hetero_sage, paper Table IV)
+CONFIG="${CONFIG:-configs/config_kg_hgnn_sage.yml}"
+BACKBONE="${BACKBONE:-hetero_sage}"
 SEEDS="${SEEDS:-42 43 44 45 46}"
 MODEL_SEED="${MODEL_SEED:-2025}"
 TOP_GENES="${TOP_GENES:-700}"
