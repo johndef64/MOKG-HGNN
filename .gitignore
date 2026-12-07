@@ -9,6 +9,7 @@
 *.parquet
 *.txt
 *.json
+!.zenodo.json
 *.pdf
 # Exceptions for tracked config-like files
 !*config_test.json
